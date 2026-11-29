@@ -12,16 +12,26 @@ Numerical simulation project from the second year (L2, 2020) of the double degre
 
 ## Approach
 
-- The blob is a network of N nodes linked by branches. The flow in each branch follows Poiseuille's law, Q_ij = (D_ij / L_ij)(p_j − p_i), where D_ij is the conductivity and L_ij the length of the branch.
-- Some nodes are food sources and some are sinks, and flow is conserved at every other node. The node pressures come from the linear system AP = I. A has rank N − 1, so we solve it by least squares (`np.linalg.lstsq`).
-- Each branch adapts to the flow it carries: dD_ij/dt = f(Q_ij) − D_ij/τ, with f(Q) = |Q|^γ / (1 + |Q|^γ). The code integrates this in time steps dt ≪ τ.
-- Meshes: square, triangular (six neighbours per node), Delaunay triangulation of a random point cloud, and a 3D cubic mesh. Sources and sinks can be fixed, moved at every step, or given different intensities.
-- A Tkinter interface sets the mesh, sources, sinks, τ, γ, dt and the number of iterations.
+**Flow in the network.** The blob is a network of $N$ nodes linked by branches. The flow in the branch between nodes $i$ and $j$ follows Poiseuille's law:
+
+$$Q_{ij} = \frac{D_{ij}}{L_{ij}} \left( p_j - p_i \right)$$
+
+where $D_{ij}$ is the conductivity of the branch, $L_{ij}$ its length and $p_i$ the pressure at node $i$.
+
+**Pressures.** Some nodes are food sources and some are sinks, and flow is conserved at every other node. Writing $I$ for the vector of flows injected at the sources and taken out at the sinks, this gives the linear system $AP = I$ for the vector of node pressures $P$. $A$ has rank $N - 1$, so we solve it by least squares (`np.linalg.lstsq`).
+
+**Adaptation.** Each branch grows or shrinks with the flow it carries:
+
+$$\frac{dD_{ij}}{dt} = f\left(Q_{ij}\right) - \frac{D_{ij}}{\tau}, \qquad f(Q) = \frac{|Q|^{\gamma}}{1 + |Q|^{\gamma}}$$
+
+The code integrates this with time steps $dt \ll \tau$.
+
+**Meshes and interface.** Square, triangular (six neighbours per node), Delaunay triangulation of a random point cloud, and a 3D cubic mesh. Sources and sinks can be fixed, moved at every step, or given different intensities. A Tkinter interface sets the mesh, sources, sinks, $\tau$, $\gamma$, $dt$ and the number of iterations.
 
 ## Results
 
-- With one source and one sink (τ = 1, γ = 1.8, dt = 0.01), the network shrinks to the shortest path between them after 1000 iterations (figure above). With several sources and sinks, the remaining branches link them along the shortest routes.
-- τ and γ change how fast the network converges, not its final shape. A smaller τ or a larger γ converges faster.
+- With one source and one sink ($\tau = 1$, $\gamma = 1.8$, $dt = 0.01$), the network shrinks to the shortest path between them after 1000 iterations (figure above). With several sources and sinks, the remaining branches link them along the shortest routes.
+- $\tau$ and $\gamma$ change how fast the network converges, not its final shape. A smaller $\tau$ or a larger $\gamma$ converges faster.
 - A larger imposed flow keeps more high-flow branches. Branches are thicker near the sources and sinks that carry the most flow.
 - With one source and sinks that move at every step on a triangular mesh, the blob builds a tree of thick main routes from the source. This illustrates the experiment in which a slime mould recovered the structure of the Japanese railway network.
 - The same behaviour appears on the Delaunay and 3D meshes. In 3D, the extra branches take longer to disappear.
